@@ -1,19 +1,98 @@
 <head>
     <title>{{ title }}</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='main.css') }}">
-
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Local AI Chat</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='main.css') }}">
+</head>
 <body>
-    <div class="App">
-        <header class="App-header">
-            <img src="{{ url_for('static', filename='Octocat.png') }}" class="App-logo" alt="logo" />
-            <p>
-                GitHub Codespaces <span class="heart">♥️</span> Flask
-            </p>
-            <p class="small">
-                Edit <code>templates/index.html</code> and refresh to see your changes!
-            </p>
+    <main class="chat-shell">
+        <header class="topbar">
+            <div>
+                <p class="eyebrow">LOCAL MODEL / CHAT LAB</p>
+                <h1>Conversation room</h1>
+            </div>
+            <span class="model-badge"><span class="status-dot"></span>{{ model }}</span>
         </header>
-    </div>
-</body>
 
+        <section class="chat-panel" aria-label="Chat with the local model">
+            <div id="messages" class="messages" aria-live="polite">
+                <article class="message assistant-message">
+                    <div class="avatar">AI</div>
+                    <div class="bubble">
+                        <p class="message-label">LOCAL ASSISTANT</p>
+                        <p>Hello. I am ready when you are.</p>
+                    </div>
+                </article>
+            </div>
+            <form id="chat-form" class="composer">
+                <label class="sr-only" for="prompt">Message</label>
+                <textarea id="prompt" rows="1" placeholder="Send a message..." required></textarea>
+                <button type="submit" aria-label="Send message" title="Send message">&#8593;</button>
+            </form>
+            <p class="composer-note">Responses are generated locally with Ollama.</p>
+        </section>
+    </main>
+
+    <script>
+        const form = document.querySelector("#chat-form");
+        const prompt = document.querySelector("#prompt");
+        const messagesElement = document.querySelector("#messages");
+        const history = [];
+
+        function addMessage(role, content) {
+            const message = document.createElement("article");
+            message.className = `message ${role}-message`;
+            const avatar = role === "user" ? "YOU" : "AI";
+            message.innerHTML = `<div class="avatar">${avatar}</div><div class="bubble"><p class="message-label">${role === "user" ? "YOU" : "LOCAL ASSISTANT"}</p><p></p></div>`;
+            message.querySelector(".bubble p:last-child").textContent = content;
+            messagesElement.appendChild(message);
+            messagesElement.scrollTop = messagesElement.scrollHeight;
+        }
+
+        form.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            const content = prompt.value.trim();
+            if (!content) return;
+
+            prompt.value = "";
+            prompt.disabled = true;
+            form.querySelector("button").disabled = true;
+            history.push({ role: "user", content });
+            addMessage("user", content);
+            addMessage("assistant", "Thinking...");
+            const pending = messagesElement.lastElementChild;
+
+            try {
+                const response = await fetch("{{ url_for('chat') }}", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ messages: history })
+                });
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.error || "The request failed.");
+                pending.querySelector("p:last-child").textContent = result.message.content;
+                history.push(result.message);
+            } catch (error) {
+                pending.querySelector("p:last-child").textContent = error.message;
+                pending.classList.add("error-message");
+            } finally {
+                prompt.disabled = false;
+                form.querySelector("button").disabled = false;
+                prompt.focus();
+            }
+        });
+
+        prompt.addEventListener("keydown", (event) => {
+            if (event.key === "Enter" && !event.shiftKey) {
+                event.preventDefault();
+                form.requestSubmit();
+            }
+        });
+    </script>
+</body>
 </html>

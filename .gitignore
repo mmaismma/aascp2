@@ -1,1 +1,11 @@
 __pycache__/
+
+# Flask stuff:
+instance/
+.webassets-cache
+
+# Environments
+.env
+.envrc
+.venv
+ai-lab/

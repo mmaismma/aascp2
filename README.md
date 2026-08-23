@@ -1,13 +1,36 @@
-# GitHub Codespaces ♥️ Flask
+# Local AI Chat Lab
 
-Welcome to your shiny new Codespace running Flask! We've got everything fired up and running for you to explore Flask.
+A small Flask chat application that sends conversation messages to a local Ollama model.
 
-You've got a blank canvas to work on from a git perspective as well. There's a single initial commit with the what you're seeing right now - where you go from here is up to you!
+## Setup
 
-Everything you do here is contained within this one codespace. There is no repository on GitHub yet. If and when you’re ready you can click "Publish Branch" and we’ll create your repository and push up your project. If you were just exploring then and have no further need for this code then you can simply delete your codespace and it's gone forever.
+Install Ollama and download the default model:
 
-To run this application:
-
+```bash
+curl -fsSL https://ollama.com/install.sh | sh
+ollama pull llama3
+ollama list
 ```
-flask --debug run
+
+Create a virtual environment and install the Python dependencies:
+
+```bash
+python3 -m venv ai-lab
+source ai-lab/bin/activate
+pip install -r requirements.txt
 ```
+
+Start Ollama and the Flask app in separate terminals:
+
+```bash
+ollama serve
+python app.py
+```
+
+Open http://localhost:5000 and send a message. Check that the model is loaded with:
+
+```bash
+ollama ps
+```
+
+The app defaults to `llama3` at `http://localhost:11434`. Override these values with `OLLAMA_MODEL` and `OLLAMA_URL` when needed.
