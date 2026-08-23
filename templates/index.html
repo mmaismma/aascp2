@@ -1,6 +1,3 @@
-<head>
-    <title>{{ title }}</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='main.css') }}">
 <!doctype html>
 <html lang="en">
 <head>
@@ -73,8 +70,19 @@
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({ messages: history })
                 });
-                const result = await response.json();
+                const raw = await response.text();
+                let result = {};
+                if (raw.trim()) {
+                    try {
+                        result = JSON.parse(raw);
+                    } catch {
+                        throw new Error("Server returned an invalid response format.");
+                    }
+                }
                 if (!response.ok) throw new Error(result.error || "The request failed.");
+                if (!result.message || !result.message.content) {
+                    throw new Error("Server returned an empty response.");
+                }
                 pending.querySelector("p:last-child").textContent = result.message.content;
                 history.push(result.message);
             } catch (error) {

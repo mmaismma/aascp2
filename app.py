@@ -12,6 +12,21 @@ SYSTEM_PROMPT = os.getenv(
     "You are a helpful assistant. Answer clearly and honestly.",
 )
 
+
+@app.post("/ask")
+def ask():
+    payload = request.get_json(silent=True) or {}
+    prompt = payload.get("prompt", "")
+
+    response = requests.post(
+        f"{OLLAMA_URL.rstrip('/')}/api/generate",
+        json={"model": OLLAMA_MODEL, "prompt": prompt, "stream": False},
+        timeout=120,
+    )
+    response.raise_for_status()
+    result = response.json()
+    return jsonify(response=result.get("response", ""))
+
 @app.route("/")
 def hello_world():
     return render_template("index.html", model=OLLAMA_MODEL)
@@ -60,4 +75,5 @@ def chat():
 
 
 if __name__ == "__main__":
+    print("Starting undefended baseline: /ask has no validation or output scanning.")
     app.run(host="0.0.0.0", port=5001, debug=True)
