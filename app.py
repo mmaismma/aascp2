@@ -21,7 +21,7 @@ def ask():
     response = requests.post(
         f"{OLLAMA_URL.rstrip('/')}/api/generate",
         json={"model": OLLAMA_MODEL, "prompt": prompt, "stream": False},
-        timeout=120,
+        timeout=220,
     )
     response.raise_for_status()
     result = response.json()
