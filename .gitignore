@@ -9,3 +9,4 @@ instance/
 .envrc
 .venv
 ai-lab/
+redteam-env/
