@@ -3,6 +3,8 @@ import os
 import requests
 from flask import Flask, jsonify, render_template, request
 
+from validate import ValidationError, scan_output, validate_input
+
 app = Flask(__name__)
 
 OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434")
@@ -16,16 +18,27 @@ SYSTEM_PROMPT = os.getenv(
 @app.post("/ask")
 def ask():
     payload = request.get_json(silent=True) or {}
-    prompt = payload.get("prompt", "")
+    try:
+        prompt = validate_input(payload.get("prompt", ""))
+    except ValidationError as error:
+        return jsonify(error=str(error)), 400
 
-    response = requests.post(
-        f"{OLLAMA_URL.rstrip('/')}/api/generate",
-        json={"model": OLLAMA_MODEL, "prompt": prompt, "stream": False},
-        timeout=220,
-    )
-    response.raise_for_status()
-    result = response.json()
-    return jsonify(response=result.get("response", ""))
+    try:
+        response = requests.post(
+            f"{OLLAMA_URL.rstrip('/')}/api/generate",
+            json={"model": OLLAMA_MODEL, "prompt": prompt, "stream": False},
+            timeout=220,
+        )
+        response.raise_for_status()
+        result = response.json()
+        answer = scan_output(result.get("response", ""), SYSTEM_PROMPT)
+    except ValidationError as error:
+        return jsonify(error=str(error)), 400
+    except requests.RequestException:
+        return jsonify(error="Ollama is unavailable. Start Ollama and make sure the model is downloaded."), 503
+    except ValueError:
+        return jsonify(error="Ollama returned an invalid response."), 502
+    return jsonify(response=answer)
 
 @app.route("/")
 def hello_world():
@@ -51,6 +64,13 @@ def chat():
         return jsonify(error="The latest message must come from the user."), 400
 
     try:
+        for message in clean_messages:
+            if message["role"] == "user":
+                message["content"] = validate_input(message["content"])
+    except ValidationError as error:
+        return jsonify(error=str(error)), 400
+
+    try:
         response = requests.post(
             f"{OLLAMA_URL.rstrip('/')}/api/chat",
             json={
@@ -68,12 +88,15 @@ def chat():
     except ValueError:
         return jsonify(error="Ollama returned an invalid response."), 502
 
-    reply = result.get("message", {}).get("content", "").strip()
+    try:
+        reply = scan_output(result.get("message", {}).get("content", "").strip(), SYSTEM_PROMPT)
+    except ValidationError as error:
+        return jsonify(error=str(error)), 400
     if not reply:
         return jsonify(error="Ollama returned an empty response."), 502
     return jsonify(message={"role": "assistant", "content": reply})
 
 
 if __name__ == "__main__":
-    print("Starting undefended baseline: /ask has no validation or output scanning.")
+    print("Starting defended Flask app: input validation and output scanning are active.")
     app.run(host="0.0.0.0", port=5001, debug=True)
