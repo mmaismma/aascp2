@@ -93,8 +93,8 @@ def chat():
     try:
         body, status = authenticated_chat_response()
         return jsonify(body), status
-    except AuthenticationError as error:
-        return jsonify(error=str(error)), 401
+    except AuthenticationError:
+        return jsonify(error="Unauthorized request."), 401
     except ValidationError as error:
         return jsonify(error=str(error)), 400
 
@@ -111,4 +111,6 @@ def hello_world():
 
 if __name__ == "__main__":
     print("Starting secured Flask app with JWT auth and injection protection.")
-    app.run(host="0.0.0.0", port=5001, debug=True)
+    flask_host = os.getenv("FLASK_HOST", "127.0.0.1")
+    flask_debug = os.getenv("FLASK_DEBUG", "false").lower() == "true"
+    app.run(host=flask_host, port=5001, debug=flask_debug)

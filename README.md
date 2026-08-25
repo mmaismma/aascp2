@@ -21,7 +21,7 @@ pip install -r requirements_pinned.txt
 
 ## 2) Run the secured app
 ```bash
-export JWT_SECRET="dev-only-secret-change-me"
+export JWT_SECRET="dev-only-secret-change-me-32-bytes-min"
 python app.py
 ```
 

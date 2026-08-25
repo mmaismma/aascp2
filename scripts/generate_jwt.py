@@ -3,7 +3,7 @@ import os
 
 import jwt
 
-secret = os.getenv("JWT_SECRET", "dev-only-secret-change-me")
+secret = os.getenv("JWT_SECRET", "dev-only-secret-change-me-32-bytes-min")
 algorithm = os.getenv("JWT_ALGORITHM", "HS256")
 subject = os.getenv("JWT_SUBJECT", "demo-user")
 

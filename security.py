@@ -8,7 +8,7 @@ class AuthenticationError(ValueError):
     pass
 
 
-JWT_SECRET = os.getenv("JWT_SECRET", "dev-only-secret-change-me")
+JWT_SECRET = os.getenv("JWT_SECRET", "dev-only-secret-change-me-32-bytes-min")
 JWT_ALGORITHM = os.getenv("JWT_ALGORITHM", "HS256")
 JWT_AUDIENCE = os.getenv("JWT_AUDIENCE")
 JWT_ISSUER = os.getenv("JWT_ISSUER")
@@ -19,7 +19,7 @@ def extract_bearer_token(auth_header: str | None) -> str:
         raise AuthenticationError("Missing Authorization header.")
     parts = auth_header.split()
     if len(parts) != 2 or parts[0].lower() != "bearer":
-        raise AuthenticationError("Authorization header must use ******")
+        raise AuthenticationError("Authorization header must use bearer token format.")
     return parts[1]
 
 
