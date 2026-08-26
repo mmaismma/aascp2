@@ -1,0 +1,57 @@
+<mxfile host="app.diagrams.net" modified="2026-08-25T00:00:00.000Z" agent="Mozilla/5.0" version="24.7.17" type="device">
+  <diagram id="capstone-threat-model" name="Page-1">
+    <mxGraphModel dx="1280" dy="720" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1000" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="tb1" value="Internet / Untrusted Zone" style="rounded=1;whiteSpace=wrap;html=1;strokeColor=#d79b00;" vertex="1" parent="1">
+          <mxGeometry x="40" y="80" width="300" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="tb2" value="Application Trust Boundary" style="rounded=1;whiteSpace=wrap;html=1;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="380" y="80" width="560" height="420" as="geometry" />
+        </mxCell>
+        <mxCell id="tb3" value="Local AI Runtime Boundary" style="rounded=1;whiteSpace=wrap;html=1;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="980" y="80" width="340" height="220" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c1" value="Client (curl/browser)" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="90" y="140" width="200" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="c2" value="Flask /chat endpoint\napp.py:chat()" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="430" y="140" width="220" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="c3" value="JWT verifier\nsecurity.py:verify_jwt()\nMitigation: authz gate" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;" vertex="1" parent="1">
+          <mxGeometry x="690" y="140" width="220" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="c4" value="Prompt validator\nvalidate.py:validate_input()\nMitigation: injection block" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;" vertex="1" parent="1">
+          <mxGeometry x="430" y="260" width="220" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="c5" value="Output scanner\nvalidate.py:scan_output()\nMitigation: leakage egress filter" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;" vertex="1" parent="1">
+          <mxGeometry x="690" y="270" width="220" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="c6" value="Ollama API / model" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="1040" y="150" width="220" height="80" as="geometry" />
+        </mxCell>
+
+        <mxCell id="f1" value="JWT + prompt" style="endArrow=block;html=1;" edge="1" parent="1" source="c1" target="c2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f2" value="AuthN/AuthZ check" style="endArrow=block;html=1;" edge="1" parent="1" source="c2" target="c3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f3" value="Validate user input" style="endArrow=block;html=1;" edge="1" parent="1" source="c2" target="c4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f4" value="Model request" style="endArrow=block;html=1;" edge="1" parent="1" source="c4" target="c6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f5" value="Scan model output" style="endArrow=block;html=1;" edge="1" parent="1" source="c6" target="c5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f6" value="200 / 400 / 401" style="endArrow=block;html=1;" edge="1" parent="1" source="c5" target="c1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
